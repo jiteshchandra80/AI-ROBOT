@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Technical Quiz - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Technical Quiz Builder</h1>
+            <p class="text-muted">Generate interactive domain-specific evaluation drills containing MCQs, scenarios, and coding theories</p>
+        </div>
+    </div>
+
+    <!-- Domain Selection and Workspace wrapper -->
+    <div class="row">
+        <!-- Configuration Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4">
+                <h4 class="brand-font fw-bold mb-4 gradient-text">Quiz Settings</h4>
+                <form id="gen-quiz-form">
+                    <div class="mb-4">
+                        <label for="tech_domain" class="form-label text-muted small">Select Technology / Topic</label>
+                        <select class="form-select form-select-custom" id="tech_domain" required>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="C++">C++</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Django">Django</option>
+                            <option value="React">React</option>
+                            <option value="SQL">SQL & Database Schema</option>
+                            <option value="AI/ML">AI / Machine Learning</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Android">Android</option>
+                            <option value="Cloud">Cloud Architecture</option>
+                            <option value="DevOps">DevOps & CI/CD</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-glass-primary w-100 py-3" id="gen-quiz-btn">
+                        <i class="fas fa-magic me-2"></i>Generate Quiz
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quiz Panel -->
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" style="min-height: 500px;" id="quiz-workspace">
+                <div id="quiz-initial" class="text-center py-5 my-auto">
+                    <i class="fas fa-laptop-code fa-4x text-muted mb-4"></i>
+                    <h4 class="brand-font fw-bold">Ready to Practice?</h4>
+                    <p class="text-muted">Select a technology domain on the left card and click "Generate Quiz" to load your custom exercise.</p>
+                </div>
+
+                <!-- Live Quiz Container -->
+                <div id="quiz-active" class="d-none flex-grow-1">
+                    <h4 class="brand-font fw-bold mb-4 border-bottom pb-3" style="border-color: var(--glass-border) !important;">
+                        Active Evaluation: <span id="active-domain-name" class="gradient-text">Python</span>
+                    </h4>
+                    
+                    <div id="questions-container" class="mb-4">
+                        <!-- Questions will be loaded dynamically by JS -->
+                    </div>
+
+                    <button class="btn btn-glass-primary px-4 py-3" id="submit-quiz-btn">
+                        <i class="fas fa-check-double me-2"></i>Verify Answers
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const genForm = document.getElementById('gen-quiz-form');
+        const genBtn = document.getElementById('gen-quiz-btn');
+        const initialView = document.getElementById('quiz-initial');
+        const activeView = document.getElementById('quiz-active');
+        const domainLabel = document.getElementById('active-domain-name');
+        const questionsContainer = document.getElementById('questions-container');
+        const submitBtn = document.getElementById('submit-quiz-btn');
+
+        let generatedQuestions = [];
+
+        // Generate Quiz
+        genForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const domain = document.getElementById('tech_domain').value;
+            
+            genBtn.disabled = true;
+            genBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating Quiz...';
+            
+            try {
+                const response = await fetch('/generators/technical', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `domain=${encodeURIComponent(domain)}`
+                });
+                const data = await response.json();
+                
+                genBtn.disabled = false;
+                genBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Quiz';
+                
+                if (data.questions && data.questions.length > 0) {
+                    generatedQuestions = data.questions;
+                    renderQuiz(domain, data.questions);
+                } else {
+                    alert("Unable to generate quiz. Try again.");
+                }
+            } catch (err) {
+                genBtn.disabled = false;
+                genBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Quiz';
+                alert("Network error loading quiz from backend.");
+            }
+        });
+
+        // Render Quiz fields
+        function renderQuiz(domain, questions) {
+            initialView.classList.add('d-none');
+            activeView.classList.remove('d-none');
+            submitBtn.classList.remove('d-none');
+            domainLabel.textContent = domain;
+            questionsContainer.innerHTML = '';
+            
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "mb-5 p-3 rounded border border-light border-opacity-10";
+                
+                let html = `<h5 class="fw-bold mb-3">Q${idx+1}. [${q.type.toUpperCase()}] ${q.question}</h5>`;
+                
+                if (q.type === 'mcq') {
+                    html += `<div class="d-flex flex-column gap-2">`;
+                    q.options.forEach(opt => {
+                        const optVal = opt.charAt(0); // A, B, C, D
+                        html += `
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mcq-answer" id="mcq-${optVal}" value="${optVal}">
+                                <label class="form-check-label text-muted" for="mcq-${optVal}">${opt}</label>
+                            </div>
+                        `;
+                    });
+                    html += `</div>
+                    <div id="mcq-explanation-div" class="d-none mt-3 p-3 rounded" style="background: var(--bg-tertiary);">
+                        <strong class="text-success small d-block">Correct Choice: ${q.correct_option}</strong>
+                        <p class="text-muted small m-0 mt-1">${q.explanation}</p>
+                    </div>`;
+                } else if (q.type === 'scenario') {
+                    html += `
+                        <div class="mb-3">
+                            <textarea class="form-control form-control-custom" id="scenario-answer" rows="4" placeholder="Explain your design / approach choice here..."></textarea>
+                        </div>
+                        <div id="scenario-explanation-div" class="d-none mt-3 p-3 rounded" style="background: var(--bg-tertiary);">
+                            <strong class="text-info small d-block">Recommended Approach:</strong>
+                            <p class="text-muted small m-0 mt-1">${q.ideal_approach}</p>
+                            <strong class="text-warning small d-block mt-2">Core Aspects to Cover:</strong>
+                            <ul class="text-muted small m-0 ps-3">
+                                ${q.key_aspects.map(a => `<li>${a}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else if (q.type === 'theory') {
+                    html += `
+                        <div class="mb-3">
+                            <textarea class="form-control form-control-custom" id="theory-answer" rows="4" placeholder="Draft your conceptual definition here..."></textarea>
+                        </div>
+                        <div id="theory-explanation-div" class="d-none mt-3 p-3 rounded" style="background: var(--bg-tertiary);">
+                            <strong class="text-info small d-block">Model Conceptual Answer:</strong>
+                            <p class="text-muted small m-0 mt-1">${q.ideal_answer}</p>
+                            <strong class="text-warning small d-block mt-2">Key Concepts to Understand:</strong>
+                            <ul class="text-muted small m-0 ps-3">
+                                ${q.key_concepts.map(c => `<li>${c}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = html;
+                questionsContainer.appendChild(card);
+            });
+        }
+
+        // Verify Answers click
+        submitBtn.addEventListener('click', () => {
+            // Verify MCQ choice
+            const checkedMcq = document.querySelector('input[name="mcq-answer"]:checked');
+            const mcqExplanation = document.getElementById('mcq-explanation-div');
+            
+            if (mcqExplanation) {
+                mcqExplanation.classList.remove('d-none');
+                if (checkedMcq) {
+                    const selectedVal = checkedMcq.value;
+                    const correctVal = generatedQuestions[0].correct_option;
+                    const mcqTitle = mcqExplanation.querySelector('strong');
+                    if (selectedVal === correctVal) {
+                        mcqTitle.className = "text-success small d-block";
+                        mcqTitle.textContent = `Correct! Choice: ${correctVal}`;
+                    } else {
+                        mcqTitle.className = "text-danger small d-block";
+                        mcqTitle.textContent = `Incorrect. You chose ${selectedVal}. Correct Option: ${correctVal}`;
+                    }
+                }
+            }
+            
+            // Show scenario and theory details
+            const scenarioExplanation = document.getElementById('scenario-explanation-div');
+            if (scenarioExplanation) {
+                scenarioExplanation.classList.remove('d-none');
+            }
+            
+            const theoryExplanation = document.getElementById('theory-explanation-div');
+            if (theoryExplanation) {
+                theoryExplanation.classList.remove('d-none');
+            }
+            
+            submitBtn.classList.add('d-none');
+            
+            // Scroll to top of active container
+            activeView.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+</script>
+{% endblock %}

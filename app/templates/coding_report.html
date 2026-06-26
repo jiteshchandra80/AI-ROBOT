@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Code Review - {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="row align-items-center mb-5 pb-3 border-bottom" style="border-color: var(--glass-border) !important;">
+        <div class="col-8">
+            <a href="{{ url_for('coding.challenge', challenge_id=challenge.id) }}" class="btn btn-sm btn-glass-outline me-3">
+                <i class="fas fa-arrow-left"></i> Back to Editor
+            </a>
+            <span class="brand-font fw-bold fs-5 align-middle">Code Review Dossier</span>
+        </div>
+        <div class="col-4 text-end">
+            <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">{{ challenge.category }}</span>
+        </div>
+    </div>
+
+    <!-- Stat Summary row -->
+    <div class="row mb-5">
+        <!-- Execution Score -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Quality Score</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-success">{{ submission.score }}/100</h2>
+            </div>
+        </div>
+        <!-- Test cases passed -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Test Cases Passed</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-primary">{{ submission.passed_test_cases }} / {{ submission.total_test_cases }}</h2>
+            </div>
+        </div>
+        <!-- Time Complexity -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Time Complexity</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-warning">{{ submission.time_complexity }}</h2>
+            </div>
+        </div>
+        <!-- Space Complexity -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Space Complexity</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-danger">{{ submission.space_complexity }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Code and Reviews -->
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column">
+                <h4 class="brand-font fw-bold mb-3"><i class="fas fa-file-code text-primary me-2"></i>Submitted Code</h4>
+                <pre class="flex-grow-1 p-3 rounded m-0 overflow-auto" style="background: #090d16; border: 1px solid var(--glass-border); color: #a5b4fc; font-family: monospace; font-size: 13px;"><code>{{ submission.submitted_code }}</code></pre>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-4 gradient-text"><i class="fas fa-robot me-2"></i>AI Code Review</h4>
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold text-success"><i class="fas fa-search me-2"></i>Structural Audit</h6>
+                    <p class="text-muted small" style="line-height: 1.6; white-space: pre-line;">{{ submission.code_review }}</p>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-warning"><i class="fas fa-lightbulb me-2"></i>Optimization & Efficiency Tips</h6>
+                    <p class="text-muted small" style="line-height: 1.6; white-space: pre-line;">{{ submission.optimization_tips }}</p>
+                </div>
+
+                {% if submission.execution_output %}
+                <div>
+                    <h6 class="fw-bold text-muted"><i class="fas fa-terminal me-2"></i>Execution Logs</h6>
+                    <pre class="p-3 rounded text-success small overflow-auto" style="background: #090d16; border: 1px solid var(--glass-border); font-family: monospace; max-height: 150px;">{{ submission.execution_output }}</pre>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

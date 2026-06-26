@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Mock Interview Session - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Session Headers -->
+    <div class="row align-items-center mb-4 pb-3 border-bottom" style="border-color: var(--glass-border) !important;">
+        <div class="col-md-8">
+            <h2 class="brand-font fw-extrabold m-0">Live Mock Simulation</h2>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">Domain: {{ interview.domain }}</span>
+                <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">Type: {{ interview.interview_type }}</span>
+                <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">Difficulty: {{ interview.difficulty }}</span>
+                <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">Level: {{ interview.experience_level }}</span>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-2 mt-md-0">
+            <button id="end-interview-btn" class="btn btn-sm btn-outline-danger border border-danger border-opacity-30 rounded-3 px-3 py-2">
+                <i class="fas fa-flag me-2"></i>Finish & Evaluate
+            </button>
+        </div>
+    </div>
+
+    <!-- Progress Tracker -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between text-muted small mb-2">
+                <span id="question-progress-text">Loading question index...</span>
+                <span>Limit: {{ interview.total_questions if interview.total_questions < 20 else 'Unlimited' }} Qs</span>
+            </div>
+            <div class="progress bg-secondary bg-opacity-25" style="height: 6px; border-radius: 3px;">
+                <div id="interview-progress-bar" class="progress-bar bg-primary" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Board -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card chat-container p-3 d-flex flex-column" style="height: 60vh;">
+                <!-- Scrolling message space -->
+                <div class="chat-messages flex-grow-1" id="chat-messages-container">
+                    <div class="chat-bubble chat-bubble-ai">
+                        <strong>AI Interviewer:</strong> Welcome, {{ current_user.name }}! I am your AI interviewer today. I am analyzing your profile and setup criteria. Please prepare to answer one question at a time. I'll load the first question now...
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator d-none" id="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+
+                <!-- Input area -->
+                <div class="border-top pt-3" style="border-color: var(--glass-border) !important;">
+                    <div class="input-group">
+                        <textarea class="form-control form-control-custom" id="user-answer-input" rows="2" placeholder="Type your structured answer here..." style="resize: none;" disabled></textarea>
+                        
+                        <!-- Voice transcription toggle button -->
+                        <button class="btn btn-glass-outline" type="button" id="voice-input-btn" title="Speech to Text" data-bs-toggle="tooltip">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        
+                        <button class="btn btn-glass-primary" type="button" id="send-answer-btn" disabled>
+                            <i class="fas fa-paper-plane me-1"></i>Send
+                        </button>
+                    </div>
+                    <div id="recording-status" class="small text-danger d-none mt-2 text-start">
+                        <i class="fas fa-circle-notch fa-spin me-2"></i>Listening... Speak now.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const interviewId = {{ interview.id }};
+    const maxQuestions = {{ interview.total_questions }};
+</script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}HR Prep - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">HR Interview Builder</h1>
+            <p class="text-muted">Master HR, cultural, behavioral, and career alignment questions with instant grading feedback</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Questions Sidebar list -->
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4">
+                <h5 class="brand-font fw-bold mb-3 gradient-text">Standard HR Prompts</h5>
+                <div class="list-group list-group-flush mb-4 text-start" id="hr-questions-list">
+                    {% for q in questions %}
+                    <button class="list-group-item list-group-item-action bg-transparent px-0 py-3 border-bottom hr-question-item text-start text-truncate" style="color: var(--text-main); border-color: var(--glass-border) !important;" data-question="{{ q.question }}">
+                        <span class="d-block small text-muted">{{ q.category }}</span>
+                        <strong>{{ q.question }}</strong>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4" style="border-color: var(--glass-border);">
+                
+                <h5 class="brand-font fw-bold mb-3">Custom Theme Generator</h5>
+                <form id="custom-hr-form">
+                    <div class="mb-3">
+                        <label for="hr_theme" class="form-label text-muted small">Enter Theme / Topic</label>
+                        <input type="text" class="form-control form-control-custom" id="hr_theme" placeholder="e.g. Handling Failure, Teamwork, Overtime">
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-glass-primary w-100" id="gen-custom-btn">
+                        Generate Theme Question
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Evaluation panel -->
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" style="min-height: 500px;" id="hr-workspace">
+                <div id="workspace-initial" class="text-center py-5 my-auto">
+                    <i class="fas fa-users fa-4x text-muted mb-4"></i>
+                    <h4 class="brand-font fw-bold">Select a Question to Begin</h4>
+                    <p class="text-muted">Click any question on the left panel or generate a custom theme to write and test your answer.</p>
+                </div>
+
+                <div id="workspace-active" class="d-none flex-grow-1 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="badge bg-secondary mb-2" id="active-category">General HR</div>
+                        <h4 class="brand-font fw-bold mb-4" id="active-question-text">Select Question</h4>
+                        
+                        <div class="mb-4">
+                            <label for="hr-answer-textarea" class="form-label text-muted small">Your Prepared Answer:</label>
+                            <textarea class="form-control form-control-custom" id="hr-answer-textarea" rows="6" placeholder="Draft your answer here... try to show concrete examples from your past experience."></textarea>
+                        </div>
+                        
+                        <button class="btn btn-glass-primary px-4 py-3" id="evaluate-hr-btn">
+                            <i class="fas fa-shield-halved me-2"></i>Evaluate Response
+                        </button>
+                    </div>
+
+                    <!-- AJAX Results area -->
+                    <div id="evaluation-result" class="d-none mt-5 pt-4 border-top" style="border-color: var(--glass-border) !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="brand-font fw-bold m-0 gradient-text"><i class="fas fa-robot me-2"></i>Evaluation Analysis</h4>
+                            <span class="badge bg-success p-3 fs-6" id="result-score">Score: 8/10</span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-success fw-bold">Strengths Identified</h6>
+                                <ul class="text-muted small" id="result-strengths"></ul>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-danger fw-bold">Weaknesses / Gaps</h6>
+                                <ul class="text-muted small" id="result-weaknesses"></ul>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded" style="background: var(--bg-tertiary);">
+                            <h6 class="text-info fw-bold mb-2">Model Sample Answer (Optimized)</h6>
+                            <p class="text-muted small m-0" style="line-height: 1.6; white-space: pre-line;" id="result-better-answer"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const questionItems = document.querySelectorAll('.hr-question-item');
+        const initialView = document.getElementById('workspace-initial');
+        const activeView = document.getElementById('workspace-active');
+        const questionText = document.getElementById('active-question-text');
+        const categoryBadge = document.getElementById('active-category');
+        const answerInput = document.getElementById('hr-answer-textarea');
+        const evalBtn = document.getElementById('evaluate-hr-btn');
+        const customForm = document.getElementById('custom-hr-form');
+        
+        const resultDiv = document.getElementById('evaluation-result');
+        const resultScore = document.getElementById('result-score');
+        const resultStrengths = document.getElementById('result-strengths');
+        const resultWeaknesses = document.getElementById('result-weaknesses');
+        const resultBetter = document.getElementById('result-better-answer');
+
+        let currentQuestion = '';
+
+        function loadQuestion(question, category = 'General HR') {
+            currentQuestion = question;
+            initialView.classList.add('d-none');
+            activeView.classList.remove('d-none');
+            
+            questionText.textContent = question;
+            categoryBadge.textContent = category;
+            answerInput.value = '';
+            resultDiv.classList.add('d-none');
+            
+            answerInput.focus();
+        }
+
+        // Questions panel select
+        questionItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const q = item.getAttribute('data-question');
+                const cat = item.querySelector('span').textContent;
+                loadQuestion(q, cat);
+            });
+        });
+
+        // Custom HR generation
+        customForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const theme = document.getElementById('hr_theme').value.trim();
+            if (!theme) return;
+            
+            const submitBtn = document.getElementById('gen-custom-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Generating question...';
+            
+            try {
+                const response = await fetch('/generators/hr/generate_custom', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `category=${encodeURIComponent(theme)}`
+                });
+                const data = await response.json();
+                
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate Theme Question';
+                
+                if (data.question) {
+                    loadQuestion(data.question, theme);
+                }
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate Theme Question';
+                alert("Error connecting to Gemini custom generator.");
+            }
+        });
+
+        // Answer evaluation
+        evalBtn.addEventListener('click', async () => {
+            const answer = answerInput.value.trim();
+            if (!answer) {
+                alert("Please write your answer response before requesting evaluation.");
+                return;
+            }
+            
+            evalBtn.disabled = true;
+            evalBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing answer...';
+            
+            try {
+                const response = await fetch('/generators/hr/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: currentQuestion, answer: answer })
+                });
+                const data = await response.json();
+                
+                evalBtn.disabled = false;
+                evalBtn.innerHTML = '<i class="fas fa-shield-halved me-2"></i>Evaluate Response';
+                
+                if (data.error) {
+                    alert(`Error: ${data.error}`);
+                    return;
+                }
+                
+                // Set values
+                resultScore.textContent = `Score: ${data.score}/10`;
+                
+                resultStrengths.innerHTML = '';
+                data.strengths.forEach(s => {
+                    const li = document.createElement('li');
+                    li.textContent = s;
+                    resultStrengths.appendChild(li);
+                });
+
+                resultWeaknesses.innerHTML = '';
+                data.weaknesses.forEach(w => {
+                    const li = document.createElement('li');
+                    li.textContent = w;
+                    resultWeaknesses.appendChild(li);
+                });
+
+                resultBetter.textContent = data.better_answer;
+                
+                resultDiv.classList.remove('d-none');
+                
+                // Scroll down to results
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (err) {
+                evalBtn.disabled = false;
+                evalBtn.innerHTML = '<i class="fas fa-shield-halved me-2"></i>Evaluate Response';
+                alert("Network error evaluating answer.");
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Admin Dashboard</h1>
+            <p class="text-muted">System administration utilities and content controls</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <button id="export-users-btn" class="btn btn-glass-outline">
+                <i class="fas fa-file-export me-2"></i>Export Candidate Analytics
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Total Accounts</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-primary">{{ users|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Total Interviews Simulated</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-success">{{ interviews|length }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 text-center">
+                <span class="text-muted small fw-semibold">Total CVs Analyzed</span>
+                <h2 class="brand-font fw-bold mt-2 mb-0 text-warning">{{ resumes|length }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <!-- Users Table -->
+        <div class="col-lg-7 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3">User Registry Log</h4>
+                <div class="table-responsive">
+                    <table class="table align-middle" style="color: var(--text-main);">
+                        <thead>
+                            <tr style="border-color: var(--glass-border);">
+                                <th class="text-muted small">Name</th>
+                                <th class="text-muted small">Email</th>
+                                <th class="text-muted small">Account Role</th>
+                                <th class="text-muted-small text-end">Registered Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr style="border-color: var(--glass-border);">
+                                <td><strong>{{ u.name }}</strong></td>
+                                <td class="small text-muted">{{ u.email }}</td>
+                                <td>
+                                    {% if u.is_admin %}
+                                        <span class="badge bg-danger">Administrator</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Candidate</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted text-end">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenges listing -->
+        <div class="col-lg-5 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3">Active Coding Bank</h4>
+                <div class="list-group list-group-flush text-start" style="max-height: 400px; overflow-y: auto;">
+                    {% for c in challenges %}
+                    <div class="list-group-item bg-transparent px-0 py-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--glass-border) !important;">
+                        <div>
+                            <strong class="d-block">{{ c.title }}</strong>
+                            <span class="small text-muted">{{ c.category }} | {{ c.difficulty }}</span>
+                        </div>
+                        <form action="{{ url_for('admin.delete_challenge', challenge_id=c.id) }}" method="POST" onsubmit="return confirm('Remove challenge: {{ c.title }}?');">
+                            <button type="submit" class="btn btn-sm btn-link text-danger p-0">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Coding Challenge Form -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h4 class="brand-font fw-bold mb-4 gradient-text">Add Coding Problem Challenge</h4>
+                <form action="{{ url_for('admin.add_challenge') }}" method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="title" class="form-label text-muted small">Challenge Title</label>
+                            <input type="text" class="form-control form-control-custom" id="title" name="title" required placeholder="e.g. Reverse a Number">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="category" class="form-label text-muted small">Category</label>
+                            <input type="text" class="form-control form-control-custom" id="category" name="category" required placeholder="e.g. Math, Arrays">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="difficulty" class="form-label text-muted small">Difficulty</label>
+                            <select class="form-select form-select-custom" id="difficulty" name="difficulty" required>
+                                <option value="Easy">Easy</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label text-muted small">Description (supports basic markdown or code formatting text)</label>
+                        <textarea class="form-control form-control-custom" id="description" name="description" rows="3" required placeholder="Describe the constraints and examples..."></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="starter_code" class="form-label text-muted small">Starter Function Stub (Python)</label>
+                            <textarea class="form-control form-control-custom" id="starter_code" name="starter_code" rows="5" required style="font-family: monospace;" placeholder="def solve(n):&#10;    # Starter code&#10;    pass"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="solution" class="form-label text-muted small">Reference Correct Solution (Python)</label>
+                            <textarea class="form-control form-control-custom" id="solution" name="solution" rows="5" required style="font-family: monospace;" placeholder="def solve(n):&#10;    return n"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="test_cases_json" class="form-label text-muted small">Test Cases JSON Array</label>
+                        <textarea class="form-control form-control-custom" id="test_cases_json" name="test_cases_json" rows="4" required style="font-family: monospace;" placeholder='[&#10;  {"input": {"n": 5}, "expected": 5},&#10;  {"input": {"n": 10}, "expected": 10}&#10;]'></textarea>
+                        <div class="form-text text-muted small mt-1">
+                            <i class="fas fa-info-circle"></i> Input arguments MUST be dictionary key-value parameters matching starter code variable signatures.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-glass-primary px-4 py-3">
+                        <i class="fas fa-plus me-2"></i>Create Coding Problem
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const exportBtn = document.getElementById('export-users-btn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/admin/export/users');
+                    const data = await response.json();
+                    
+                    // Simple download as JSON file
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'candidate_analytics_export.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Cleanup
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                } catch (err) {
+                    alert("Error exporting registry data.");
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

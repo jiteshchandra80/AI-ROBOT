@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Interview Report - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header with Download button -->
+    <div class="row align-items-center mb-5 pb-3 border-bottom" style="border-color: var(--glass-border) !important;">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Evaluation Dossier</h1>
+            <p class="text-muted">Comprehensive performance audit for your simulated interview</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('interview.download_report', interview_id=interview.id) }}" class="btn btn-glass-primary">
+                <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Meta Details & Overall Metric Score Card -->
+    <div class="row mb-5">
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4 text-center h-100 d-flex flex-column align-items-center justify-content-center">
+                <!-- Circular gauge for overall score -->
+                <div class="circular-progress-wrapper mb-3" style="width: 140px; height: 140px;">
+                    <svg class="circular-progress-svg">
+                        <defs>
+                            <linearGradient id="score-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="var(--accent-primary)"></stop>
+                                <stop offset="100%" stop-color="var(--accent-secondary)"></stop>
+                            </linearGradient>
+                        </defs>
+                        <circle class="circular-progress-bg" cx="70" cy="70" r="60" style="stroke-width: 10;"></circle>
+                        <circle class="circular-progress-bar" cx="70" cy="70" r="60" style="stroke-width: 10; stroke-dasharray: 377; stroke-dashoffset: {{ 377 - (377 * interview.readiness_score / 100) }}; stroke: url(#score-grad);"></circle>
+                    </svg>
+                    <span class="circular-progress-text" style="font-size: 26px;">{{ interview.readiness_score }}%</span>
+                </div>
+                <h4 class="brand-font fw-bold m-0 text-success">Readiness Score</h4>
+                <span class="text-muted small">Simulation Verdict: <strong>{{ interview.result_summary }}</strong></span>
+                <span class="badge bg-secondary border mt-2 px-3 py-2" style="border-color: var(--glass-border) !important; color: var(--text-main);">
+                    Fit Level: {{ interview.recommended_job_level }}
+                </span>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-4 gradient-text">Grades breakdown</h4>
+                <div class="row">
+                    <!-- Technical Score -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Technical Competence</span>
+                            <strong>{{ interview.technical_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ interview.technical_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                    <!-- HR score -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>HR & Cultural Alignment</span>
+                            <strong>{{ interview.hr_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ interview.hr_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                    <!-- Communication -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Communication & Articulation</span>
+                            <strong>{{ interview.communication_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: {{ interview.communication_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                    <!-- Confidence -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Self-Assuredness / Confidence</span>
+                            <strong>{{ interview.confidence_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ interview.confidence_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                    <!-- Problem Solving -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Analytical Problem Solving</span>
+                            <strong>{{ interview.problem_solving_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ interview.problem_solving_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                    <!-- Professionalism -->
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Workplace Professionalism</span>
+                            <strong>{{ interview.professionalism_score }}/10</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ interview.professionalism_score * 10 }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI summary & feedback points -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3 gradient-text">AI Executive Summary</h4>
+                <p class="text-muted" style="line-height: 1.6;">{{ interview.ai_summary }}</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3">Profile SWOT Audit</h4>
+                
+                <h6 class="text-success fw-bold"><i class="fas fa-check-circle me-2"></i>Key Strengths</h6>
+                <ul class="text-muted small mb-4">
+                    {% for strength in interview.strengths %}
+                        <li>{{ strength }}</li>
+                    {% endfor %}
+                </ul>
+
+                <h6 class="text-danger fw-bold"><i class="fas fa-times-circle me-2"></i>Weaknesses / Gaps</h6>
+                <ul class="text-muted small">
+                    {% for weakness in interview.weaknesses %}
+                        <li>{{ weakness }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Training Recommendations & Practice Areas -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h4 class="brand-font fw-bold mb-4 gradient-text">Learning & Action Roadmap</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6 class="fw-bold text-info"><i class="fas fa-book me-2"></i>Recommended Courses</h6>
+                        <ul class="text-muted small">
+                            {% for course in interview.recommended_courses %}
+                                <li>{{ course }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="fw-bold text-warning"><i class="fas fa-graduation-cap me-2"></i>Core Practice Topics</h6>
+                        <ul class="text-muted small">
+                            {% for topic in interview.practice_topics %}
+                                <li>{{ topic }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Question Breakdown -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="brand-font fw-extrabold mb-4">Transcript & Answers Audit</h3>
+            
+            {% for q in interview.questions %}
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3" style="border-color: var(--glass-border) !important;">
+                    <h5 class="brand-font fw-bold m-0">Question {{ loop.index }} <span class="badge bg-secondary ms-2 small" style="font-size: 10px;">{{ q.category }}</span></h5>
+                    <span class="badge bg-success p-2">Grade: {{ q.score }}/10</span>
+                </div>
+
+                <div class="mb-3">
+                    <span class="text-muted small fw-semibold d-block">Question Asked:</span>
+                    <p class="m-0 fw-bold">{{ q.question_text }}</p>
+                </div>
+
+                <div class="mb-3 p-3 rounded" style="background: var(--bg-tertiary);">
+                    <span class="text-muted small fw-semibold d-block">Your Submitted Response:</span>
+                    <p class="m-0 small" style="white-space: pre-line;">{{ q.user_answer }}</p>
+                </div>
+
+                <!-- Custom Collapsible Panel for Detail AI reviews -->
+                <button class="btn btn-sm btn-glass-outline mt-2 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#review-collapse-{{ q.id }}" aria-expanded="false">
+                    <i class="fas fa-search me-1"></i>View Detailed AI Feedback
+                </button>
+
+                <div class="collapse" id="review-collapse-{{ q.id }}">
+                    <div class="p-3 rounded border border-light border-opacity-10 bg-transparent mt-2">
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-2">
+                                <strong class="text-success small d-block">Strengths:</strong>
+                                <ul class="text-muted small mb-0">
+                                    {% for s in q.strengths %}<li>{{ s }}</li>{% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong class="text-danger small d-block">Weaknesses:</strong>
+                                <ul class="text-muted small mb-0">
+                                    {% for w in q.weaknesses %}<li>{{ w }}</li>{% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-warning small d-block">Missing Concepts:</strong>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                {% for concept in q.missing_concepts %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">{{ concept }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-info small d-block">Better Sample Answer (Model):</strong>
+                            <p class="text-muted small mt-1" style="white-space: pre-line;">{{ q.better_sample_answer }}</p>
+                        </div>
+
+                        <div>
+                            <strong class="text-primary small d-block">Learning Resources:</strong>
+                            <ul class="text-muted small mb-0">
+                                {% for res in q.learning_resources %}
+                                    <li>{{ res }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

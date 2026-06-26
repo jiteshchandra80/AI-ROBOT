@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Coding Rounds - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Coding Round Playground</h1>
+            <p class="text-muted">Solve classic programming problems and receive instant staff-level code audits, complexity maps, and optimization reviews</p>
+        </div>
+    </div>
+
+    <!-- Challenges Grid -->
+    <div class="row">
+        {% for c in challenges %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">{{ c.category }}</span>
+                        
+                        <!-- Difficulty tag color -->
+                        {% if c.difficulty == 'Easy' %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 px-2 py-1">Easy</span>
+                        {% elif c.difficulty == 'Medium' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 px-2 py-1">Medium</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 px-2 py-1">Hard</span>
+                        {% endif %}
+                    </div>
+
+                    <h4 class="brand-font fw-bold mb-2">{{ c.title }}</h4>
+                    <p class="text-muted small mb-4" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                        {{ c.description | replace('`', '') }}
+                    </p>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between border-top pt-3" style="border-color: var(--glass-border) !important;">
+                    {% if c.id in completed_ids %}
+                        <span class="small text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Solved</span>
+                    {% elif c.id in attempted_ids %}
+                        <span class="small text-warning fw-bold"><i class="fas fa-exclamation-circle me-1"></i>Attempted</span>
+                    {% else %}
+                        <span class="small text-muted"><i class="far fa-circle me-1"></i>Unsolved</span>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('coding.challenge', challenge_id=c.id) }}" class="btn btn-sm btn-glass-primary">
+                        Solve Challenge
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

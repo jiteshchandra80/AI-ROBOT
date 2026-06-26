@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Settings - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="brand-font fw-extrabold m-0">Settings</h1>
+            <p class="text-muted">Manage your personal profile and AI API key credentials</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <form action="{{ url_for('auth.settings') }}" method="POST">
+                    <h4 class="brand-font fw-bold mb-4 gradient-text">Profile Information</h4>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label text-muted small">Full Name</label>
+                            <input type="text" class="form-control form-control-custom" id="name" name="name" value="{{ current_user.name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label text-muted small">Email Address (Read-only)</label>
+                            <input type="email" class="form-control form-control-custom" id="email" value="{{ current_user.email }}" readonly disabled>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color: var(--glass-border);">
+
+                    <h4 class="brand-font fw-bold mb-3 gradient-text">Gemini AI Configuration</h4>
+                    <p class="text-muted small mb-3">
+                        The application uses a fallback Gemini API Key by default. You can enter your own <strong>Google AI Studio API Key</strong> below to run interviews on your own credentials (quota levels).
+                    </p>
+                    
+                    <div class="mb-4">
+                        <label for="gemini_api_key" class="form-label text-muted small">Gemini API Key</label>
+                        <input type="password" class="form-control form-control-custom" id="gemini_api_key" name="gemini_api_key" value="{{ current_user.gemini_api_key or '' }}" placeholder="Paste your API key here (AIzaSy...)">
+                        <div class="form-text text-muted small mt-2">
+                            <i class="fas fa-info-circle"></i> Don't have a key? Get one for free at <a href="https://aistudio.google.com/" target="_blank" class="text-decoration-none">Google AI Studio</a>.
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color: var(--glass-border);">
+
+                    <h4 class="brand-font fw-bold mb-3 gradient-text">Change Password</h4>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label text-muted small">New Password (leave blank to keep current)</label>
+                        <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••">
+                    </div>
+
+                    <button type="submit" class="btn btn-glass-primary px-4 py-3">
+                        <i class="fas fa-save me-2"></i>Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

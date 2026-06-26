@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Setup Mock Interview - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Setup Mock Interview</h1>
+            <p class="text-muted">Configure the parameters below to launch your tailored AI simulation</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="glass-card p-4">
+                <form action="{{ url_for('interview.setup') }}" method="POST">
+                    <h4 class="brand-font fw-bold mb-4 gradient-text">Configure Settings</h4>
+
+                    <div class="row mb-4">
+                        <!-- Interview Type -->
+                        <div class="col-md-6 mb-3">
+                            <label for="interview_type" class="form-label text-muted small">Interview Type</label>
+                            <select class="form-select form-select-custom" id="interview_type" name="interview_type" required>
+                                <option value="Technical">Technical Interview</option>
+                                <option value="HR">HR Interview</option>
+                                <option value="Behavioral">Behavioral Interview</option>
+                                <option value="Managerial">Managerial Interview</option>
+                                <option value="Aptitude">Aptitude Interview</option>
+                                <option value="Mixed">Mixed (All-rounder)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Experience Level -->
+                        <div class="col-md-6 mb-3">
+                            <label for="experience_level" class="form-label text-muted small">Target Experience Level</label>
+                            <select class="form-select form-select-custom" id="experience_level" name="experience_level" required>
+                                <option value="Fresher">Fresher (Graduate / Entry Level)</option>
+                                <option value="1-3 Years">1 - 3 Years (Junior/Associate)</option>
+                                <option value="3-5 Years">3 - 5 Years (Mid-Level)</option>
+                                <option value="5+ Years">5+ Years (Senior / Lead)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <!-- Difficulty -->
+                        <div class="col-md-6 mb-3">
+                            <label for="difficulty" class="form-label text-muted small">Difficulty Level</label>
+                            <select class="form-select form-select-custom" id="difficulty" name="difficulty" required>
+                                <option value="Easy">Easy (Conceptual review)</option>
+                                <option value="Medium" selected>Medium (Standard corporate standard)</option>
+                                <option value="Hard">Hard (FAANG & Senior level scrutiny)</option>
+                            </select>
+                        </div>
+
+                        <!-- Number of Questions -->
+                        <div class="col-md-6 mb-3">
+                            <label for="total_questions" class="form-label text-muted small">Total Questions</label>
+                            <select class="form-select form-select-custom" id="total_questions" name="total_questions" required>
+                                <option value="5" selected>5 Questions</option>
+                                <option value="10">10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="Unlimited">Unlimited (Interactive mode)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Domain Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label for="domain" class="form-label text-muted small">Select Domain / Technology</label>
+                            <select class="form-select form-select-custom" id="domain" name="domain" required>
+                                <option value="Full Stack">Full Stack Web Development</option>
+                                <option value="Python">Python Software Engineer</option>
+                                <option value="Java">Java Enterprise Engineer</option>
+                                <option value="C++">C++ Systems Developer</option>
+                                <option value="JavaScript">JavaScript Frontend Engineer</option>
+                                <option value="AI/ML">AI / Machine Learning Engineer</option>
+                                <option value="Data Science">Data Scientist</option>
+                                <option value="Android">Android Developer</option>
+                                <option value="DevOps">DevOps & Site Reliability</option>
+                                <option value="Cloud">Cloud Systems Architect</option>
+                                <option value="Cyber Security">Cyber Security Analyst</option>
+                                <option value="Custom Domain">Custom (Specify below)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3 d-none" id="custom-domain-wrapper">
+                            <label for="custom_domain" class="form-label text-muted small">Specify Custom Domain</label>
+                            <input type="text" class="form-control form-control-custom" id="custom_domain" name="custom_domain" placeholder="e.g. Django Back-End, iOS Swift Development">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-glass-primary w-100 py-3 mt-2">
+                        <i class="fas fa-rocket me-2"></i>Launch Mock Interview Session
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Show custom domain field if selected
+    const domainSelect = document.getElementById('domain');
+    const customWrapper = document.getElementById('custom-domain-wrapper');
+    
+    if (domainSelect && customWrapper) {
+        domainSelect.addEventListener('change', () => {
+            if (domainSelect.value === 'Custom Domain') {
+                customWrapper.classList.remove('d-none');
+                document.getElementById('custom_domain').setAttribute('required', 'true');
+            } else {
+                customWrapper.classList.add('d-none');
+                document.getElementById('custom_domain').removeAttribute('required');
+            }
+        });
+    }
+</script>
+{% endblock %}

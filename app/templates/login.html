@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign In - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column justify-content-center align-items-center flex-grow-1" style="min-height: 80vh;">
+    <div class="glass-card p-5" style="width: 100%; max-width: 450px;">
+        <div class="text-center mb-4">
+            <h2 class="gradient-text brand-font fw-extrabold mb-1">AI Interview Coach</h2>
+            <p class="text-muted small">Elevate your interview game with AI simulation</p>
+        </div>
+
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="mb-3">
+                <label for="email" class="form-label small text-muted">Email Address</label>
+                <input type="email" class="form-control form-control-custom" id="email" name="email" required placeholder="name@company.com">
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label small text-muted">Password</label>
+                <input type="password" class="form-control form-control-custom" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <div class="mb-4 d-flex align-items-center justify-content-between">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                    <label class="form-check-label small text-muted" for="remember">
+                        Remember me
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-glass-primary w-100 py-3 mb-3">Sign In</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="small text-muted">Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-bold" style="color: var(--accent-primary);">Sign Up</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

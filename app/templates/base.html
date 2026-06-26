@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Interview Coach{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <!-- Custom Style CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        {% if current_user.is_authenticated %}
+        <nav class="sidebar">
+            <a href="{{ url_for('dashboard.index') }}" class="sidebar-logo">
+                <i class="fas fa-robot"></i>
+                <span class="brand-font">Interview Coach</span>
+            </a>
+            
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="{{ url_for('dashboard.index') }}" class="nav-link-custom {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('resume.index') }}" class="nav-link-custom {% if 'resume' in request.blueprint %}active{% endif %}">
+                        <i class="fas fa-file-invoice"></i>
+                        <span>Resume Analyzer</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('interview.index') }}" class="nav-link-custom {% if 'interview' in request.blueprint %}active{% endif %}">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Mock Interview</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('coding.index') }}" class="nav-link-custom {% if 'coding' in request.blueprint %}active{% endif %}">
+                        <i class="fas fa-code"></i>
+                        <span>Coding Playground</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('generators.hr_index') }}" class="nav-link-custom {% if request.endpoint == 'generators.hr_index' %}active{% endif %}">
+                        <i class="fas fa-users"></i>
+                        <span>HR Question Prep</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('generators.tech_index') }}" class="nav-link-custom {% if request.endpoint == 'generators.tech_index' %}active{% endif %}">
+                        <i class="fas fa-laptop-code"></i>
+                        <span>Technical Quiz</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('chat.index') }}" class="nav-link-custom {% if 'chat' in request.blueprint %}active{% endif %}">
+                        <i class="fas fa-comments"></i>
+                        <span>AI Assistant</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('auth.settings') }}" class="nav-link-custom {% if request.endpoint == 'auth.settings' %}active{% endif %}">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                {% if current_user.is_admin %}
+                <li>
+                    <a href="{{ url_for('admin.index') }}" class="nav-link-custom {% if 'admin' in request.blueprint %}active{% endif %}">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin Control</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="small text-muted">{{ current_user.name }}</span>
+                    <button class="theme-toggle-btn" id="theme-toggle" data-bs-toggle="tooltip" title="Toggle Theme">
+                        <i class="fas fa-sun" id="theme-icon"></i>
+                    </button>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link-custom text-danger px-0 py-2">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Mobile Toggle Header (Only visible on small screen if logged in) -->
+            {% if current_user.is_authenticated %}
+            <div class="d-flex d-lg-none justify-content-between align-items-center mb-4">
+                <button class="btn btn-dark" id="sidebar-toggle-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h4 class="brand-font m-0 gradient-text">Interview Coach</h4>
+                <div style="width: 40px;"></div> <!-- placeholder balance -->
+            </div>
+            {% endif %}
+
+            <!-- Flash Messaging Block -->
+            <div class="container-fluid p-0">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show glass-card mb-4" role="alert" style="border-left: 4px solid var(--{{ category if category != 'error' else 'danger' }});">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Dashboard Inner Template Injection -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

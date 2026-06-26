@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Resume Analyzer</h1>
+            <p class="text-muted">Upload your CV to calculate ATS compatibility, skills gap, and job fit recommendations</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upload Resume Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4 text-center">
+                <h4 class="brand-font fw-bold mb-4 gradient-text">Upload Resume</h4>
+                
+                <form action="{{ url_for('resume.upload') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+                    <div class="border border-dashed border-primary rounded-4 p-4 mb-4 bg-transparent position-relative" style="cursor: pointer; border-style: dashed !important; border-width: 2px !important;" id="drop-area">
+                        <input type="file" name="resume" id="resume-file-input" class="position-absolute top-0 start-0 opacity-0 w-100 h-100" style="cursor: pointer;" accept=".pdf,.docx" required>
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                        <h6 class="fw-bold m-0" id="upload-title">Choose File or Drag & Drop</h6>
+                        <span class="text-muted small">PDF or DOCX (Max 16MB)</span>
+                    </div>
+                    <button type="submit" class="btn btn-glass-primary w-100 py-3">
+                        <i class="fas fa-cog me-2"></i>Analyze CV
+                    </button>
+                </form>
+
+                {% if resumes %}
+                <hr class="my-4" style="border-color: var(--glass-border);">
+                <h6 class="text-muted text-start mb-3">Upload History</h6>
+                <div class="list-group list-group-flush text-start">
+                    {% for r in resumes %}
+                    <div class="list-group-item bg-transparent px-0 py-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--glass-border) !important;">
+                        <div>
+                            <span class="d-block text-truncate fw-bold" style="max-width: 180px;">{{ r.filename }}</span>
+                            <span class="small text-muted">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success">{{ r.ats_score }}</span>
+                            <form action="{{ url_for('resume.delete', resume_id=r.id) }}" method="POST" onsubmit="return confirm('Remove this resume?');">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="fas fa-trash-alt"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Analyzer Report Card -->
+        <div class="col-lg-8 mb-4">
+            {% if latest_resume %}
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4" style="border-color: var(--glass-border) !important;">
+                    <div>
+                        <h3 class="brand-font fw-bold m-0">{{ latest_resume.filename }}</h3>
+                        <span class="text-muted small">Analyzed on {{ latest_resume.created_at.strftime('%B %d, %Y') }}</span>
+                    </div>
+                    
+                    <!-- Circular Gauge for ATS Score -->
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="circular-progress-wrapper" style="width: 80px; height: 80px;">
+                            <svg class="circular-progress-svg">
+                                <defs>
+                                    <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="var(--accent-primary)"></stop>
+                                        <stop offset="100%" stop-color="var(--accent-secondary)"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="circular-progress-bg" cx="40" cy="40" r="34" style="stroke-width: 6;"></circle>
+                                <circle class="circular-progress-bar" cx="40" cy="40" r="34" style="stroke-width: 6; stroke-dasharray: 213; stroke-dashoffset: {{ 213 - (213 * latest_resume.ats_score / 100) }};"></circle>
+                            </svg>
+                            <span class="circular-progress-text" style="font-size: 16px;">{{ latest_resume.ats_score }}</span>
+                        </div>
+                        <div>
+                            <span class="d-block fw-bold text-success">ATS Compatibility</span>
+                            <span class="text-muted small">Target 80+ for top filters</span>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="nav nav-pills mb-4" id="resumeTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Overview</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="experience-tab" data-bs-toggle="tab" data-bs-target="#experience" type="button" role="tab">Experience</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button" role="tab">Projects</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="resumeTabContent">
+                    <!-- Overview Tab -->
+                    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                        <div class="mb-4">
+                            <h5 class="brand-font fw-bold mb-3 gradient-text">Identified Skills</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in latest_resume.skills %}
+                                    <span class="badge bg-secondary p-2 border" style="border-color: var(--glass-border) !important; color: var(--text-main);">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="brand-font fw-bold mb-3 text-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Skills Gap Suggestions
+                            </h5>
+                            <p class="text-muted small">Add these key missing competencies to increase resume relevance:</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for m_skill in latest_resume.missing_skills %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 p-2">{{ m_skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="brand-font fw-bold mb-3 text-info">
+                                <i class="fas fa-briefcase"></i> Recommended Job Roles
+                            </h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for role in latest_resume.recommended_roles %}
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 p-2">{{ role }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experience Tab -->
+                    <div class="tab-pane fade" id="experience" role="tabpanel">
+                        {% if latest_resume.experience %}
+                            <div class="timeline">
+                                {% for job in latest_resume.experience %}
+                                <div class="mb-4 border-start border-primary border-2 ps-3 py-1">
+                                    <h6 class="fw-bold m-0">{{ job.title }}</h6>
+                                    <span class="text-muted small">{{ job.company }} | {{ job.duration }}</span>
+                                    <p class="small text-muted mt-2">{{ job.description }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No experience history parsed.</p>
+                        {% endif %}
+
+                        <hr class="my-4" style="border-color: var(--glass-border);">
+                        <h5 class="brand-font fw-bold mb-3 gradient-text">Education</h5>
+                        {% if latest_resume.education %}
+                            <div class="row">
+                                {% for edu in latest_resume.education %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="p-3 rounded bg-secondary bg-opacity-20 border" style="border-color: var(--glass-border) !important;">
+                                        <h6 class="fw-bold m-0">{{ edu.degree }}</h6>
+                                        <span class="text-muted small">{{ edu.school }} ({{ edu.year }})</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No education history parsed.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Projects Tab -->
+                    <div class="tab-pane fade" id="projects" role="tabpanel">
+                        {% if latest_resume.projects %}
+                            <div class="row">
+                                {% for proj in latest_resume.projects %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="p-3 rounded bg-secondary bg-opacity-15 border h-100" style="border-color: var(--glass-border) !important;">
+                                        <h6 class="fw-bold">{{ proj.title }}</h6>
+                                        <p class="small text-muted mb-0">{{ proj.description }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No projects parsed from document.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="glass-card p-5 text-center d-flex flex-column align-items-center justify-content-center h-100" style="min-height: 400px;">
+                <i class="fas fa-file-invoice fa-4x text-muted mb-4"></i>
+                <h4 class="brand-font fw-bold">Analyze Your Resume</h4>
+                <p class="text-muted" style="max-width: 500px;">
+                    Upload a PDF or Word version of your CV to calculate ATS matching strength, audit core skills, map project achievements, and generate missing concepts.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Simple drag-and-drop feedback helper
+    const dropArea = document.getElementById('drop-area');
+    const input = document.getElementById('resume-file-input');
+    const title = document.getElementById('upload-title');
+    
+    if (dropArea && input) {
+        input.addEventListener('change', (e) => {
+            if (input.files.length > 0) {
+                title.textContent = input.files[0].name;
+                dropArea.classList.add('border-success');
+            }
+        });
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropArea.style.backgroundColor = 'rgba(99, 102, 241, 0.08)';
+            }, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropArea.style.backgroundColor = 'transparent';
+            }, false);
+        });
+    }
+</script>
+{% endblock %}

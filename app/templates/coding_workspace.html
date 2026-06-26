@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} - Coding Round{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Back Header -->
+    <div class="row align-items-center mb-4 pb-3 border-bottom" style="border-color: var(--glass-border) !important;">
+        <div class="col-8">
+            <a href="{{ url_for('coding.index') }}" class="btn btn-sm btn-glass-outline me-3">
+                <i class="fas fa-arrow-left"></i> Back to Challenges
+            </a>
+            <span class="brand-font fw-bold fs-5 align-middle">{{ challenge.title }}</span>
+        </div>
+        <div class="col-4 text-end">
+            <span class="badge bg-secondary border" style="border-color: var(--glass-border) !important; color: var(--text-main);">{{ challenge.category }}</span>
+        </div>
+    </div>
+
+    <!-- Workspace Workspace Workspace -->
+    <div class="row">
+        <!-- Description column -->
+        <div class="col-lg-5 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between" style="min-height: 600px;">
+                <div>
+                    <h3 class="brand-font fw-extrabold mb-3">{{ challenge.title }}</h3>
+                    <div class="mb-4">
+                        {% if challenge.difficulty == 'Easy' %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 px-3 py-1">Easy</span>
+                        {% elif challenge.difficulty == 'Medium' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 px-3 py-1">Medium</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 px-3 py-1">Hard</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h6 class="text-muted small fw-semibold">PROBLEM DESCRIPTION</h6>
+                    <div class="text-muted mb-4 small" style="line-height: 1.6; white-space: pre-line;">
+                        {{ challenge.description }}
+                    </div>
+
+                    <h6 class="text-muted small fw-semibold">EXAMPLE TEST CASES</h6>
+                    <div class="list-group list-group-flush mb-4 text-start">
+                        {% for t in challenge.test_cases[:2] %}
+                        <div class="list-group-item bg-transparent px-0 py-2" style="border-color: var(--glass-border) !important;">
+                            <span class="d-block small text-muted">Input: <code>{{ t.input | tojson }}</code></span>
+                            <span class="d-block small text-muted">Output: <code>{{ t.expected | tojson }}</code></span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="small text-muted mt-3 pt-3 border-top" style="border-color: var(--glass-border) !important;">
+                    <i class="fas fa-info-circle me-1"></i> Running python3 subprocess runtime sandbox.
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor and Console column -->
+        <div class="col-lg-7 mb-4">
+            <div class="d-flex flex-column gap-4 h-100">
+                <!-- Monaco editor container -->
+                <div class="glass-card p-2 flex-grow-1" style="min-height: 400px; display: flex; flex-direction: column;">
+                    <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom mb-2" style="border-color: var(--glass-border) !important;">
+                        <span class="small text-muted fw-bold"><i class="fab fa-python text-primary me-2"></i>Python 3</span>
+                        <div class="d-flex gap-2">
+                            <button id="run-code-btn" class="btn btn-sm btn-glass-outline">
+                                <i class="fas fa-play me-1"></i> Run Tests
+                            </button>
+                            <button id="submit-code-btn" class="btn btn-sm btn-glass-primary">
+                                <i class="fas fa-cloud-upload-alt me-1"></i> Submit Solution
+                            </button>
+                        </div>
+                    </div>
+                    <div id="monaco-editor-container" class="editor-container flex-grow-1" style="height: 380px;"></div>
+                </div>
+
+                <!-- Console Console Output -->
+                <div class="glass-card p-3" style="height: 200px; display: flex; flex-direction: column;">
+                    <span class="small text-muted fw-bold mb-2"><i class="fas fa-terminal me-2"></i>Console Output</span>
+                    <pre id="console-output" class="flex-grow-1 m-0 p-3 rounded text-success small overflow-auto" style="background: #090d16; border: 1px solid var(--glass-border); font-family: monospace;">Console initialized. Ready to execute code.</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Monaco Editor Loader -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.48.0/min/vs/loader.min.js"></script>
+<script>
+    const challengeId = {{ challenge.id }};
+    const starterCode = {{ code | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/coding.js') }}"></script>
+{% endblock %}

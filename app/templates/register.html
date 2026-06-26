@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sign Up - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column justify-content-center align-items-center flex-grow-1" style="min-height: 80vh;">
+    <div class="glass-card p-5" style="width: 100%; max-width: 450px;">
+        <div class="text-center mb-4">
+            <h2 class="gradient-text brand-font fw-extrabold mb-1">Create Account</h2>
+            <p class="text-muted small">Start practicing and refining your career skills</p>
+        </div>
+
+        <form action="{{ url_for('auth.register') }}" method="POST">
+            <div class="mb-3">
+                <label for="name" class="form-label small text-muted">Full Name</label>
+                <input type="text" class="form-control form-control-custom" id="name" name="name" required placeholder="John Doe">
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label small text-muted">Email Address</label>
+                <input type="email" class="form-control form-control-custom" id="email" name="email" required placeholder="john@example.com">
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="form-label small text-muted">Password</label>
+                <input type="password" class="form-control form-control-custom" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn btn-glass-primary w-100 py-3 mb-3">Sign Up</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="small text-muted">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-bold" style="color: var(--accent-primary);">Sign In</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

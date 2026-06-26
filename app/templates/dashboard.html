@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AI Interview Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Welcome Header -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="brand-font fw-extrabold m-0">Welcome Back, <span class="gradient-text">{{ current_user.name }}</span></h1>
+            <p class="text-muted">Here is an overview of your interview preparation analytics</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('interview.index') }}" class="btn btn-glass-primary">
+                <i class="fas fa-play me-2"></i>Start Mock Interview
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row mb-5">
+        <!-- Total Interviews -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold">Total Interviews</span>
+                    <h2 class="brand-font fw-bold mt-2 mb-0 text-primary">{{ total_interviews }}</h2>
+                </div>
+                <div class="mt-3 small text-muted">
+                    <i class="fas fa-history me-1"></i> Completed simulations
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overall Performance Score -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold">Overall Readiness</span>
+                    <div class="d-flex align-items-baseline gap-2 mt-2">
+                        <h2 class="brand-font fw-bold m-0 text-success">{{ overall_readiness }}%</h2>
+                        {% if improvement_pct > 0 %}
+                            <span class="text-success small fw-bold">
+                                <i class="fas fa-caret-up"></i> +{{ improvement_pct }}%
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    <i class="fas fa-bullseye me-1"></i> Ready for real interviews
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Confidence Score -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold">Avg. Confidence</span>
+                    <h2 class="brand-font fw-bold mt-2 mb-0 text-warning">{{ avg_confidence }}/10</h2>
+                </div>
+                <div class="mt-3 small text-muted">
+                    <i class="fas fa-smile me-1"></i> Self-assuredness indicator
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Mix Summary -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold">Sub-Skills Average</span>
+                    <div class="row g-1 mt-2">
+                        <div class="col-4 text-center">
+                            <span class="small text-muted d-block" style="font-size: 10px;">Tech</span>
+                            <strong style="color: var(--accent-primary);">{{ avg_technical }}</strong>
+                        </div>
+                        <div class="col-4 text-center">
+                            <span class="small text-muted d-block" style="font-size: 10px;">HR</span>
+                            <strong style="color: var(--accent-secondary);">{{ avg_hr }}</strong>
+                        </div>
+                        <div class="col-4 text-center">
+                            <span class="small text-muted d-block" style="font-size: 10px;">Comm</span>
+                            <strong class="text-info">{{ avg_communication }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    <i class="fas fa-chart-line me-1"></i> Core grading facets
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    {% if total_interviews > 0 %}
+    <div class="row mb-5">
+        <!-- Performance and Confidence Trends -->
+        <div class="col-lg-8 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-4">Performance & Confidence Trends</h4>
+                <div style="position: relative; height: 350px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Skill Radar -->
+        <div class="col-lg-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-4">Skill Balance Radar</h4>
+                <div style="position: relative; height: 350px;">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <!-- Topic Performance -->
+        <div class="col-12 mb-4">
+            <div class="glass-card p-4">
+                <h4 class="brand-font fw-bold mb-4">Topic-Wise Scores</h4>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="topicChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- History Tables Row -->
+    <div class="row">
+        <!-- Recent Completed Interviews -->
+        <div class="col-lg-7 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3">Recent Mock Sessions</h4>
+                {% if recent_interviews %}
+                    <div class="table-responsive">
+                        <table class="table align-middle" style="color: var(--text-main);">
+                            <thead>
+                                <tr style="border-color: var(--glass-border);">
+                                    <th class="text-muted small">Domain</th>
+                                    <th class="text-muted small">Type</th>
+                                    <th class="text-muted small">Readiness</th>
+                                    <th class="text-muted small">Date</th>
+                                    <th class="text-muted-small text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_interviews %}
+                                <tr style="border-color: var(--glass-border);">
+                                    <td>
+                                        <strong>{{ item.domain }}</strong>
+                                        <div class="small text-muted">{{ item.experience_level }}</div>
+                                    </td>
+                                    <td><span class="badge bg-secondary">{{ item.interview_type }}</span></td>
+                                    <td>
+                                        <span class="fw-bold text-success">{{ item.readiness_score }}%</span>
+                                    </td>
+                                    <td class="small text-muted">{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('interview.report', interview_id=item.id) }}" class="btn btn-sm btn-glass-outline">
+                                            <i class="fas fa-file-alt"></i> Report
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-user-clock fa-3x text-muted mb-3"></i>
+                        <p class="text-muted m-0">No completed interviews yet.</p>
+                        <a href="{{ url_for('interview.index') }}" class="btn btn-sm btn-glass-primary mt-3">Start First Interview</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Coding Submissions -->
+        <div class="col-lg-5 mb-4">
+            <div class="glass-card p-4 h-100">
+                <h4 class="brand-font fw-bold mb-3">Recent Coding Submissions</h4>
+                {% if recent_submissions %}
+                    <div class="list-group list-group-flush">
+                        {% for sub in recent_submissions %}
+                        <a href="{{ url_for('coding.submission_detail', submission_id=sub.id) }}" class="list-group-item list-group-item-action bg-transparent px-0 py-3 border-bottom d-flex justify-content-between align-items-center" style="color: var(--text-main); border-color: var(--glass-border) !important;">
+                            <div>
+                                <h6 class="mb-1 fw-bold">{{ sub.challenge.title }}</h6>
+                                <span class="small text-muted">Complexity: {{ sub.time_complexity }}</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-success p-2">{{ sub.score }}/100</span>
+                                <div class="small text-muted mt-1" style="font-size: 10px;">{{ sub.created_at.strftime('%m/%d %H:%M') }}</div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-laptop-code fa-3x text-muted mb-3"></i>
+                        <p class="text-muted m-0">No code solutions submitted yet.</p>
+                        <a href="{{ url_for('coding.index') }}" class="btn btn-sm btn-glass-primary mt-3">Try Challenges</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% if total_interviews > 0 %}
+<script>
+    // Embed database lists into js variables
+    const datesList = {{ dates_list | tojson }};
+    const scoresList = {{ scores_list | tojson }};
+    const confidenceList = {{ confidence_list | tojson }};
+    const domainLabels = {{ domain_labels | tojson }};
+    const domainScores = {{ domain_scores | tojson }};
+    
+    // Average sub scores
+    const avgSkills = {
+        technical: {{ avg_technical }},
+        hr: {{ avg_hr }},
+        communication: {{ avg_communication }},
+        confidence: {{ avg_confidence }},
+        problemSolving: {{ avg_problem_solving }},
+        professionalism: {{ avg_professionalism }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
+{% endblock %}
